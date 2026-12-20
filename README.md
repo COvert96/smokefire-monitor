@@ -50,3 +50,19 @@ One Python process, with boundaries around the parts that change independently.
 - `tests/` includes the recorded incident and simulated Bluetooth checks. The regression input lives under `tests/fixtures/`.
 
 Keep raw exports for replay. Add persistence when live readings need to survive a restart. No broker or background service is required for the current workflow.
+
+### Planned package structure
+
+As live monitoring grows, split modules when they gain distinct responsibilities. This is a direction for the code under `smokefire/`. Keep the current files until a split helps.
+
+```text
+smokefire/
+├── domain/          readings.py, events.py, detection.py
+├── application/     monitoring.py, replay.py
+├── adapters/        bluetooth/, weber_cloud/, csv/, notifications/
+└── cli.py
+```
+
+The domain owns detection rules and accepts timestamps explicitly. The application feeds readings and timer ticks into the same detector for replay and live monitoring. Adapters translate external protocols and deliver notifications. The CLI wires them together. Keep platform, network and file access out of the domain.
+
+The first useful split comes when live telemetry joins replay. Move the shared rules from `monitor.py` into the domain and keep connection retries and clock scheduling in the live monitoring workflow. Both paths should produce the same alerts for the same readings and timing.

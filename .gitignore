@@ -24,3 +24,4 @@ credentials*.json
 /.aws/
 /.agents/
 /.codex/
+/HANDOFF.md

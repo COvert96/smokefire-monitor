@@ -44,7 +44,7 @@ These defaults fit one cook. The detector can miss problems before the baseline 
 - [x] Add passive discovery and a targeted Windows service inspection command. See [Bluetooth setup](README.md#bluetooth-on-windows).
 - [ ] Verify discovery on the EX6 and identify its GATT service family.
 - [ ] Register a companion, confirm pairing on the controller and verify cloud association.
-- [ ] Compare live readings with Weber Connect and reuse the detector for Windows notifications.
+- [ ] Compare live readings with Weber Connect and reuse the detector for Windows notifications. Follow the [planned package structure](README.md#planned-package-structure) when separating live and replay workflows.
 - [ ] Later, explore Home Assistant and investigate the socket 1 vs 2 discrepancy using a reference thermometer.
 
 ## Setup notes
