@@ -3,6 +3,8 @@ name = "smokefire"
 version = "0.1.0"
 description = "Replay Weber Connect exports and detect sustained drops in grill temperature"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "bleak>=1,<4; sys_platform == 'win32'",
@@ -12,7 +14,7 @@ dependencies = [
 smokefire = "smokefire.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
