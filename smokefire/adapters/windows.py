@@ -42,24 +42,33 @@ def scan_wsl():
         print("No Weber match." if data.strip() else "No Bluetooth advertisements received.")
 
 
+async def inspect_services(client, device):
+    async with client(device, timeout=15, pair=False) as connection:
+        recognised = False
+        for service in connection.services:
+            is_weber = service.uuid.lower() in SERVICES
+            recognised |= is_weber
+            print(f"{'Weber service' if is_weber else 'Service'} {service.uuid}")
+            for characteristic in service.characteristics:
+                print(f"  {characteristic.uuid} {characteristic.properties}")
+        if not recognised:
+            raise RuntimeError("No recognised Weber service on this device.")
+
+
 async def scan_native(scanner, client, address: str | None):
     devices = await scanner.discover(timeout=20, return_adv=True)
+    print(f"Nearby Bluetooth LE devices: {len(devices)}")
     found = False
     for device, ad in devices.values():
         name = ad.local_name or device.name
-        if not matches(name, ad.manufacturer_data, ad.service_uuids):
+        services = set(ad.service_uuids).union(ad.service_data)
+        if not matches(name, ad.manufacturer_data, services):
             continue
         found = True
         print(f"{device.address}  {name or 'unnamed'}  {ad.rssi} dBm")
         if address and device.address.casefold() == address.casefold():
-            async with client(device, timeout=15, pair=False) as connection:
-                for service in connection.services:
-                    if service.uuid.lower() in SERVICES:
-                        print(f"Weber service {service.uuid}")
-                        for characteristic in service.characteristics:
-                            print(f"  {characteristic.uuid} {characteristic.properties}")
-                        return
-                raise RuntimeError("No recognised Weber service on this device.")
+            await inspect_services(client, device)
+            return
     if address:
         raise RuntimeError("Selected Weber device was not detected. No connection attempted.")
     if not found:
