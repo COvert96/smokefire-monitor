@@ -42,11 +42,35 @@ These defaults fit one cook. The detector can miss problems before the baseline 
 - [ ] Collect a labelled lid opening for comparison. Temperature alone can't identify the cause.
 - [x] Warn separately when readings stop. Test with the second gap (11:43:00–11:44:50) and avoid inferring a temperature drop from silence.
 - [x] Add passive discovery and a targeted Windows service inspection command. See [Bluetooth setup](README.md#bluetooth-on-windows).
-- [ ] Verify discovery on the EX6 and identify its GATT service family.
+- [x] Verify discovery on the EX6 and identify its GATT service family.
+- [x] Encode Saber setup messages and test version and physical approval replies offline.
+- [ ] Simulate the full setup flow with bounded retries, timeouts, stale replies and a separate cloud association check.
 - [ ] Register a companion, confirm pairing on the controller and verify cloud association.
 - [ ] Compare live readings with Weber Connect and reuse the detector for Windows notifications. Follow the [planned package structure](README.md#planned-package-structure) when separating live and replay workflows.
 - [ ] Later, explore Home Assistant and investigate the socket 1 vs 2 discrepancy using a reference thermometer.
 
 ## Setup notes
 
-EX6, likely Gen 2 · software `2.0.3_7398` · controller `04088`. The [unofficial integration](https://github.com/ProspectOre/weber-connect-unofficial) is a starting point. Live EX6 access is still unverified.
+EX6, likely Gen 2 · software `2.0.3_7398` · controller `04088`. Live EX6 temperature access is still unverified.
+
+### Native Windows EX6 check
+
+On 2026-12-20, Python 3.12.13 and Bleak 3.1.0 received advertisements but found no Weber match on the initial scan. With both phones' Bluetooth off, two scans found `SmokeFire EX6` at −69 and −64 dBm. This doesn't establish how many concurrent connections the grill supports.
+
+Inspection returned standard services `1800`, `180a`, `1801` and three custom services. Append `4a75-6e65-81de-a4b2-940b4c6f6b69` to each four-digit custom prefix below. Properties come from GATT discovery. Role names follow the [upstream constants](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/custom_components/weber_connect/saber_frames.py).
+
+| Service | Characteristics | Properties |
+| --- | --- | --- |
+| 0101 | 3101 status, 3102 notification, 3108 response | read, notify |
+| 0101 | 3103 command | write |
+| 0101 | 3104 session, 3106 | read, write |
+| 0101 | 3105 | read |
+| 0303 | 4301, 4303, 4304 | write |
+| 0303 | 4302 | write, write without response |
+| 0303 | 4305 | read, notify |
+| 0303 | 4306, 4307, 4309, 430a | read |
+| 0306 | 4401, 4402 | read, write |
+
+The [upstream setup flow](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/ARCHITECTURE.md) registers a private cloud companion before opening a Bluetooth session. Coordinate a physical confirmation window before registration because an abandoned attempt may leave an unused cloud record. Verify association with the intended grill before trying the authenticated WebSocket for telemetry. Keep credentials out of logs and fixtures.
+
+The offline adapter starts at message version 11 and recognises an explicit unsupported-version reply as a retry signal. It currently accepts only an 81-byte pairing payload at the negotiated version. Verify those assumptions against the EX6 during supervised setup. A valid checksum alone cannot establish identity or freshness.

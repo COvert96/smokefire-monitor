@@ -24,7 +24,7 @@ Use native Windows PowerShell. Leave the phones connected for the first scan.
 uv run smokefire discover
 ```
 
-The native scan requests advertisement details without opening a connection. If the grill is absent, try a short scan near the controller with Bluetooth temporarily off on the phones using it. Leave Wi-Fi connected. Restore phone Bluetooth after the check.
+The 20-second scan counts nearby BLE devices and prints only Weber candidates. It opens no connection. If the count is zero, check the laptop's Bluetooth adapter. If other devices appear but the grill is absent, try again near the controller with Bluetooth temporarily off on both phones. Leave Wi-Fi connected. During a cook, keep an eye on the grill directly while the phones are disconnected.
 
 To inspect a known grill, replace the example address with the one from the native scan.
 
@@ -32,11 +32,15 @@ To inspect a known grill, replace the example address with the one from the nati
 uv run smokefire discover --inspect 'AA:BB:CC:DD:EE:FF'
 ```
 
-Inspection briefly uses a Bluetooth connection slot, lists the first recognised Weber service and its characteristics, then disconnects. It sends no grill commands and requests no pairing. Only share the service UUIDs and properties if troubleshooting. Device addresses can stay private.
+Inspection scans again, connects only to a matching Weber candidate at the selected address, lists all GATT services, characteristic UUIDs and properties, then disconnects. It requests no pairing and reads or writes no characteristic values. Restore phone Bluetooth after the check and verify Weber Connect reconnects. Keep device addresses private.
+
+On our [EX6 test](ROADMAP.md#native-windows-ex6-check), the grill appeared as `SmokeFire EX6` after both phones' Bluetooth was disabled. Look for `Weber service 01014a75-6e65-81de-a4b2-940b4c6f6b69` in the inspection output.
 
 ### Pairing boundary
 
-The [upstream setup sequence](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/ARCHITECTURE.md) requires registering a companion with Weber Cloud, confirming the Bluetooth exchange at the grill, then checking the cloud association. OS pairing alone does not grant telemetry access. This project has no companion registration or pairing implementation yet.
+The [upstream setup sequence](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/ARCHITECTURE.md) requires registering a companion with Weber Cloud, confirming the Bluetooth exchange at the grill, then checking the cloud association. OS pairing alone does not grant telemetry access.
+
+`adapters/saber.py` builds setup messages and validates replies offline. Run `uv run python -m unittest -v tests.test_saber` to exercise synthetic versions of the exchange. These messages have yet to be verified on the EX6. There is no live pairing command, cloud registration or telemetry connection yet.
 
 ## Design
 
@@ -66,3 +70,9 @@ smokefire/
 The domain owns detection rules and accepts timestamps explicitly. The application feeds readings and timer ticks into the same detector for replay and live monitoring. Adapters translate external protocols and deliver notifications. The CLI wires them together. Keep platform, network and file access out of the domain.
 
 The first useful split comes when live telemetry joins replay. Move the shared rules from `monitor.py` into the domain and keep connection retries and clock scheduling in the live monitoring workflow. Both paths should produce the same alerts for the same readings and timing.
+
+## Contributing
+
+Keep each commit focused and include tests for changed behaviour. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a short subject such as `fix(bluetooth): handle unnamed advertisements`. Update this guide and the roadmap when usage or milestones change.
+
+Before submitting a pull request, run `uv run python -m unittest -v` or `make test`. Describe what you verified offline and what you checked on hardware. Use synthetic pairing data and remove device addresses, credentials and personal information from examples and issue reports. Keep monitoring read-only.
