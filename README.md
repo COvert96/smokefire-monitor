@@ -76,3 +76,11 @@ The first useful split comes when live telemetry joins replay. Move the shared r
 Keep each commit focused and include tests for changed behaviour. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a short subject such as `fix(bluetooth): handle unnamed advertisements`. Update this guide and the roadmap when usage or milestones change.
 
 Before submitting a pull request, run `uv run python -m unittest -v` or `make test`. Describe what you verified offline and what you checked on hardware. Use synthetic pairing data and remove device addresses, credentials and personal information from examples and issue reports. Keep monitoring read-only.
+
+GitHub Actions runs the offline tests on Windows and Linux with Python 3.10 and 3.14. Run `uv run --locked python -m unittest -v` to check the committed dependency lock locally.
+
+For vulnerabilities, follow the [private reporting instructions](SECURITY.md).
+
+## License
+
+SmokeFire monitor is available under the [MIT License](LICENSE).
