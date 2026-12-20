@@ -46,7 +46,8 @@ These defaults fit one cook. The detector can miss problems before the baseline 
 - [x] Add passive discovery and a targeted Windows service inspection command. See [Bluetooth setup](README.md#bluetooth-on-windows).
 - [x] Verify discovery on the EX6 and identify its GATT service family.
 - [x] Encode Saber setup messages and test version and physical approval replies offline.
-- [ ] Simulate the full setup flow with bounded retries, timeouts, stale replies and a separate cloud association check.
+- [x] Simulate the full setup flow with bounded retries, timeouts, stale replies and a separate cloud association check.
+- [ ] Test a Bluetooth transport with a simulated client, including notification timestamps, cached reads and disconnection on failure.
 - [ ] Register a companion, confirm pairing on the controller and verify cloud association.
 - [ ] Compare live readings with Weber Connect and reuse the detector for Windows notifications. Follow the [planned package structure](README.md#planned-package-structure) when separating live and replay workflows.
 - [ ] Later, explore Home Assistant and investigate the socket 1 vs 2 discrepancy using a reference thermometer.
@@ -76,3 +77,5 @@ Inspection returned standard services `1800`, `180a`, `1801` and three custom se
 The [upstream setup flow](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/ARCHITECTURE.md) registers a private cloud companion before opening a Bluetooth session. Coordinate a physical confirmation window before registration because an abandoned attempt may leave an unused cloud record. Verify association with the intended grill before trying the authenticated WebSocket for telemetry. Keep credentials out of logs and fixtures.
 
 The offline adapter starts at message version 11 and recognises an explicit unsupported-version reply as a retry signal. It currently accepts only an 81-byte pairing payload at the negotiated version. Verify those assumptions against the EX6 during supervised setup. A valid checksum alone cannot establish identity or freshness.
+
+The simulation allows 30 seconds for registration, up to three five-second greetings, one 60-second physical approval window and 30 seconds for association. These are test assumptions. Queued notifications retain their original arrival times. A newly read cached characteristic still needs a freshness check in the Bluetooth adapter. Verification requires a fresh association lookup for the same companion containing the appliance ID returned on approval.

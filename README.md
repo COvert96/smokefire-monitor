@@ -40,7 +40,7 @@ On our [EX6 test](ROADMAP.md#native-windows-ex6-check), the grill appeared as `S
 
 The [upstream setup sequence](https://github.com/ProspectOre/weber-connect-unofficial/blob/main/ARCHITECTURE.md) requires registering a companion with Weber Cloud, confirming the Bluetooth exchange at the grill, then checking the cloud association. OS pairing alone does not grant telemetry access.
 
-`adapters/saber.py` builds setup messages and validates replies offline. Run `uv run python -m unittest -v tests.test_saber` to exercise synthetic versions of the exchange. These messages have yet to be verified on the EX6. There is no live pairing command, cloud registration or telemetry connection yet.
+`adapters/saber.py` builds setup messages and validates replies. `pairing.py` tracks one setup attempt using explicit timestamps and simulated registration, Bluetooth and association results. Run `uv run --locked python -m unittest -v tests.test_saber tests.test_pairing` to exercise the exchange offline. These messages have yet to be verified on the EX6. There is no live pairing command, cloud registration or telemetry connection yet.
 
 ## Design
 

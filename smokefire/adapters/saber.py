@@ -33,14 +33,18 @@ def greeting(sequence: int, companion_id: bytes, nonce: bytes, version: int = 11
     return _encode(sequence, version, 0x70, companion_id + nonce)
 
 
+def encode_name(display_name: str) -> bytes:
+    name = display_name.encode("utf-8")
+    if not 1 <= len(name) <= 32:
+        raise ValueError("Display name must occupy 1 to 32 UTF-8 bytes")
+    return bytes([len(name)]) + name
+
+
 def pairing_request(sequence: int, version: int, companion_id: bytes,
                     pairing_value: bytes, display_name: str) -> bytes:
     if len(companion_id) != 16 or len(pairing_value) != 64:
         raise ValueError("Expected a 16-byte companion ID and 64-byte pairing value")
-    name = display_name.encode("utf-8")
-    if not 1 <= len(name) <= 32:
-        raise ValueError("Display name must occupy 1 to 32 UTF-8 bytes")
-    payload = companion_id + pairing_value + bytes([len(name)]) + name
+    payload = companion_id + pairing_value + encode_name(display_name)
     return _encode(sequence, version, 0x0A, payload)
 
 

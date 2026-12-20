@@ -2,12 +2,7 @@
 import unittest
 
 from smokefire.adapters import saber
-
-
-PAIR_REQUIRED = bytes.fromhex("010000000a00ab00000002000bf10e54")
-STATUS = bytes.fromhex("010000000a00ab00000002000b80a854")
-REPLY = bytes.fromhex("010000005b00ab00000053000b85") + b"\x01" * 16 + b"\x02" * 64
-CONFIRMED = REPLY + bytes.fromhex("008e54")
+from tests.saber_frames import CONFIRMED, HANDSHAKE, PAIR_REQUIRED, REPLY, RETRY, STATUS
 
 
 class SaberTests(unittest.TestCase):
@@ -34,12 +29,10 @@ class SaberTests(unittest.TestCase):
             saber.pairing_request(1, 11, bytes(16), bytes(65), "test")
 
     def test_negotiation(self):
-        retry = bytes.fromhex("010000000d00ab00000005000a87000100ef54")
-        success = bytes.fromhex("010000000a00ab00000002000bf2ec54")
         result = saber.GreetingResult
-        self.assertEqual(saber.greeting_reply(retry), (result.RETRY_VERSION, 10))
+        self.assertEqual(saber.greeting_reply(RETRY), (result.RETRY_VERSION, 10))
         self.assertEqual(saber.greeting_reply(PAIR_REQUIRED), (result.PAIRING_REQUIRED, 11))
-        self.assertEqual(saber.greeting_reply(success), (result.HANDSHAKE_SUCCESS, 11))
+        self.assertEqual(saber.greeting_reply(HANDSHAKE), (result.HANDSHAKE_SUCCESS, 11))
 
     def test_unrelated_or_invalid_errors_cannot_trigger_retry(self):
         for frame in (
