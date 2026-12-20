@@ -30,6 +30,8 @@ uv run python -m unittest -v
 
 Replay is offline. The first command runs instantly. The second prints readings at 60× speed. The fixture preserves the incident and gaps. Full exports stay local.
 
+The [CI workflow](.github/workflows/test.yml) covers offline tests on Windows and Linux. Bluetooth discovery, controller approval and live temperature comparisons need separate hardware checks.
+
 The first replay warned once at **11:12:21** (111.4°C). A two-minute baseline also flagged startup, so the detector now waits for five minutes within a 4°C range. It uses the median as the baseline. A fall of at least 10°C must persist for 20 seconds and deepen before the warning fires. It rearms after another stable window. A 60-second gap clears the baseline and triggers a separate warning. Tune with `--drop`, `--hold` and `--timeout`.
 
 These defaults fit one cook. The detector can miss problems before the baseline forms or during gradual declines. Lid openings and deliberate setpoint changes may trigger it.
